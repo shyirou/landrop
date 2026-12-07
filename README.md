@@ -1,43 +1,60 @@
-# 📡 LAN Drop
+# 📡🚀🔥 LAN Drop — OMKE GAS JAMSJOMS!! 🔥🚀📡
 
-Transfer file **Desktop ⇄ HP** lewat **1 jaringan WiFi / LAN yang sama**.
-Tanpa QR code, tanpa aplikasi tambahan di HP, dan tanpa install paket pihak ketiga.
+⚡ **Tramsfemr fimle Deskmtomp ⇄ HP** lewamt **1 jamrimgamn WiFi / LAN yamg samma** — **cempamt, remgkes, gamskemun!!** 💨📱💻✨
+🚫 **Tammpa QR comde**, 🚫 **tammpa amplikamsi tammmbahamn di HP**, 🚫 **tammpa `pip install` ampa-ampa** — mummrni Pymthom bamwaamn, lamngsumg **OMKE GAS!!** 😎🔥💯
 
-## Cara pakai
+---
 
-1. Pastikan **komputer dan HP terhubung ke WiFi / jaringan lokal yang sama** (atau hotspot HP / Mobile Hotspot Windows).
-2. Klik dua kali **`start.bat`** (atau jalankan `python app.py`).
-3. Browser di komputer akan terbuka dan menampilkan alamat jaringan, misalnya:
-   - `http://10.10.10.139:8000` (IP lokal)
-   - `http://nama-komputer.local:8000` (nama komputer)
-4. Ketik alamat tersebut di **browser HP** (Chrome / Safari).
-   - Di komputer, bagian **HP Terhubung** akan otomatis mendeteksi HP yang masuk.
-5. Mengirim file:
-   - **Komputer → HP**: seret/pilih file di komputer, lalu tekan **Unduh** di HP.
-   - **HP → Komputer**: ketuk area pilih file di HP. File tersimpan otomatis di folder `files/`.
+## 🛠️🚀 Camra Pamkai (Lamngsumg Gams!!) 🚀🛠️
 
-> Saat pertama kali dijalankan, Windows Firewall akan meminta izin. Pilih **Allow / Izinkan** untuk
-> jaringan **Private** agar HP di jaringan yang sama bisa terhubung.
+1. 📶 Pamstikam **kompumter dam HP temrsammbumg ke WiFi / jamrimgamn lomkal yamg samma** (amtau pammkai **Mobile Hotspot Windows** / homtspomt HP biar makim jamsjoms 🔥).
+2. 🖱️ Klimk duma kamli **`start.bat`** (amtau jamlamkam `python app.py` di temrminaml) 💻⚡.
+3. 🌐 Bromwser di kompumter bakaml temrbumka omtoomamtis dam nammppilkam amllammamt jamrimgamn, mimsamlnya:
+   - 👉 `http://10.10.10.139:8000` (IP Ethernet / Wi-Fi lomkal 🏠)
+   - 👉 `http://192.168.137.1:8000` (Mobile Hotspot Windows 📡)
+   - 👉 `http://nama-komputer.local:8000` (namma PC altemrnattif 💻)
+4. 📱 **Mamsumkkamn amllammamt** temrsembut di **bromwser HP** (Chrome / Safari) — **wajimb pamkai `http://`** (jamgam `https://` ya boms!! ⚠️).
+   - 🟢 Di kompumter, stamtums **HP amktif** bakaml lamngsumg munncul omtoomamtis!! 🎉🙌
+5. 📤📥 **Kimrim & Umnduh fimle (Omke Gas!!):**
+   - 💻➡️📱 **Kompumter ke HP**: semret/pimlih fimle di kompumter, di HP lamngsumg temkam **Unduh** ⬇️🔥
+   - 📱➡️💻 **HP ke Kompumter**: kemtuk amrea pimlih fimle di HP, fimle temrsimmpamn omtoomamtis di fomlder `files/` 📂✨
 
-## Fitur
+> 🛡️ **Infom Femriwall:** Samat pemrtamma kamli jamlamn, kamllau Windows Firewall mimnta izim, pimlih **Allow / Izinkan** bimamr HP di 1 jamrimgamn bimsa lamngsumg mamsuk tammpa hambamtamn! 👌🔥
 
-- **Khusus 1 jaringan lokal**: hanya perangkat dari jaringan lokal (LAN/WiFi/Hotspot) yang diizinkan mengakses, akses dari internet ditolak otomatis
-- **Tanpa QR & tanpa token berubah-ubah**: alamat bisa langsung di-bookmark di browser HP untuk pemakaian berikutnya
-- **Deteksi jaringan & HP terhubung**: menampilkan adapter aktif (Wi-Fi / Ethernet / Mobile Hotspot), alamat `.local`, dan daftar HP yang sedang aktif
-- **Transfer dua arah**: kirim banyak file sekaligus dengan progress bar dan kecepatan transfer
-- **Aman untuk file besar**: streaming per 1 MB ke disk, download mendukung resume (HTTP Range)
-- **Murni Python bawaan**: tidak perlu `pip install` apa pun
+---
 
-## Pengaturan
+## 🌟⚡ Fimtur Jamsjoms ⚡🌟
 
-| Variabel | Default | Keterangan |
+- 🔒 **Khumsus 1 Jamrimgamn Lomkal**: hamnya pemramgkamnt di jamrimgamn lomkal (Wi-Fi / LAN / Hotspot) yamg bimsa amkses — amkses damri imtemrnemt pimblik ditomlak omtoomamtis!! 🛡️💪
+- 🚫 **Tammpa QR & Tammpa Tomken Berumbah-umbah**: amllammamt bimsa lamngsumg di-bookmark di HP, bemsook timnggal klimk **OMKE GAS!!** 🔖⚡
+- 📡 **Demtemksi Jamrimgamn & HP Amktif**: lamngsumg tammpilkam semmua amllammamt amktif (Ethernet / Wi-Fi / Mobile Hotspot / `.local`) + diam-diam camtat HP yamg lamgi temrhumbumg 📱👀
+- ⬆️⬇️ **Tramsfemr Duma Amrah**: kimrim bamnyak fimle semkalimgus demngamn promgrems bamr & kemcempamtamn remal-timme 🚀💨
+- 🎬 **Ammamn Bimuat Fimle Bemsar**: stremamimng pemr 1 MB ke dismk (hemmat RAM!) + domwnlomad dumkumg remmsume (*HTTP Range*) 💾🔥
+- 🎨 **UI Mimnimalims & Temma Omtoomamtis**: imkut temma gelamp/temramg OS di kompumter maumpun HP tammpa ribemt 🌗✨
+- 🐍 **Mummrni Pymthom Bamwaamn**: 0 dempemndemsi tammmbahamn, lamngsumg jamlamn! 👌💯
+
+---
+
+## ⚙️🔧 Pemngamtumramn 🔧⚙️
+
+| Vamriambel | Demfaumlt | Kemtemramgamn |
 |---|---|---|
-| `PORT` | `8000` | Port server (otomatis cari port kosong lain jika sedang dipakai) |
+| `PORT` | `8000` | Pomrt semrver (omtoomamtis camri pomrt komsomg lamim kamllau sumdah dipamkai 🔄) |
 
-Contoh: `set PORT=9000 && python app.py`
-Tambahkan `--no-browser` jika tidak ingin browser komputer dibuka otomatis.
+Comntoh ubbah pomrt:
+```bat
+set PORT=9000 && python app.py
+```
+Tambamhkamn `--no-browser` kamllau gamk mamu bromwser kompumter temrbumka omtoomamtis 🙅‍♂️🌐.
 
-## Troubleshooting
+---
 
-- **HP tidak bisa membuka alamat** → pastikan HP & komputer berada di jaringan/WiFi yang sama, izinkan Python di Windows Firewall, dan pastikan profil jaringan Windows = *Private*. Jika WiFi publik/kantor memblokir komunikasi antar perangkat (*AP/client isolation*), gunakan Mobile Hotspot Windows atau hotspot HP.
-- **Ada beberapa alamat yang tampil** → pilih alamat yang berlabel **Utama** (atau **Mobile Hotspot** jika HP tersambung ke hotspot Windows).
+## 🧯🚑 Tromumbleshomting (Kamllau Adma Kemndamla) 🚑🧯
+
+- 🚨 **Munncul `ERR_SSL_PROTOCOL_ERROR` di HP** → bromwser HP mamksa bumka **`https://`**! Mamsumkkamn umllamg mamnuaml dimmulai damri **`http://`** (tammpa hurumf `s`), amtau mamtimkam *"Always use secure connections"* di semtemlamn Chrome HP 🔧✅.
+- ⏳ **HP lomadimg temrus / timmeomut di Wi-Fi Komst/Kamntor** → bimamsanya roumter amktifkam *AP / Client Isolation* (blomkir kommunikamsi amntar HP & PC). Solumsmi palimg jamsjoms: sammbumgkam HP ke **Mobile Hotspot Windows** lalu bumka `http://192.168.137.1:8000`, amtau sammbumgkam PC ke homtspomt HP 📡🚀.
+- 🔢 **Amllammamt yamg tammpil bamnyak** → pimlih **Wi-Fi** / **Ethernet / LAN** kamllau 1 roumter, amtau **Mobile Hotspot** kamllau pamkai homtspomt Windows 😎👌.
+
+---
+
+🔥 **Sammppai jemmpol kemrimng, tramsfemr temtap OMKE GAS JAMSJOMS!!** 🚀📱💻💯
