@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAN Drop</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; }
+  body { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; opacity: .7; margin: 0 0 10px; }
+  p, .muted { opacity: .75; font-size: .9rem; }
+  header { margin-bottom: 18px; }
+  header p { margin: 2px 0 0; }
+  section { border: 1px solid rgba(128,128,128,.28); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .addr { padding: 8px 10px; border-radius: 8px; background: rgba(128,128,128,.1); margin-bottom: 8px; }
+  .addr code { font-size: .95rem; font-weight: 600; word-break: break-all; user-select: all; }
+  .addr small { display: block; opacity: .7; font-size: .78rem; }
+  #drop { display: block; border: 2px dashed rgba(128,128,128,.45); border-radius: 10px; padding: 26px 14px;
+          text-align: center; cursor: pointer; }
+  #drop.over, #drop:focus-within { border-color: #0ea5e9; background: rgba(14,165,233,.08); }
+  #drop strong { display: block; margin-bottom: 4px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  button, a.btn { font: inherit; font-size: .85rem; padding: 6px 11px; border-radius: 8px; cursor: pointer;
+                  border: 1px solid rgba(128,128,128,.35); background: transparent; color: inherit; text-decoration: none; }
+  button:hover, a.btn:hover { background: rgba(128,128,128,.14); }
+  a.primary { background: #0ea5e9; border-color: #0ea5e9; color: #fff; font-weight: 600; }
+  a.primary:hover { background: #0284c7; }
+  .del { color: #ef4444; }
+  .item { padding: 10px 0; border-top: 1px solid rgba(128,128,128,.2); }
+  .item:first-child { border-top: 0; padding-top: 0; }
+  .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .meta { flex: 1; min-width: 180px; }
+  .act { display: flex; gap: 6px; flex: none; }
+  .job { margin-top: 10px; font-size: .88rem; }
+  progress { width: 100%; height: 8px; margin-top: 4px; }
+  #err { color: #ef4444; font-size: .88rem; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LAN Drop</h1>
+  <p id="sub">Menghubungkan…</p>
+</header>
+<p id="err" role="alert" hidden></p>
+
+<section id="net" hidden>
+  <h2>Buka di browser HP (1 jaringan, pakai http://)</h2>
+  <div id="addrs"></div>
+  <div class="row" style="margin-top:10px">
+    <span class="muted" id="peers">Menunggu HP terhubung…</span>
+    <button type="button" id="openDir">Buka folder</button>
+  </div>
+</section>
+
+<section>
+  <h2 id="sendTitle">Kirim file</h2>
+  <label id="drop" for="picker">
+    <strong id="dropText">Pilih atau seret file ke sini</strong>
+    <span class="muted" id="dropHint">Langsung tersedia di perangkat lain dalam 1 jaringan</span>
+    <input class="sr" type="file" id="picker" multiple>
+  </label>
+  <div id="queue"></div>
+</section>
+
+<section>
+  <div class="row" style="margin-bottom:10px">
+    <h2 style="margin:0">File (<span id="count">0</span>)</h2>
+    <button type="button" id="refresh">Segarkan</button>
+  </div>
+  <div id="files" class="muted">Memuat…</div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => { const u = ["B","KB","MB","GB","TB"]; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(1) : n) + " " + u[i]; };
+const setErr = msg => { $("#err").textContent = msg || ""; $("#err").hidden = !msg; };
+let isDesktop = false, addrKey = "";
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function loadInfo() {
+  try {
+    const info = await api("/api/info");
+    setErr("");
+    isDesktop = info.local;
+    if (!isDesktop) {
+      $("#sub").textContent = `Tersambung ke ${info.host} (1 jaringan lokal)`;
+      $("#sendTitle").textContent = "Kirim ke Komputer";
+      $("#dropText").textContent = "Ketuk untuk pilih file dari HP";
+      return;
+    }
+    $("#net").hidden = false;
+    $("#sub").textContent = `${info.host}${info.wifi ? " • Wi-Fi: " + info.wifi : ""} • ${info.folder}`;
+    $("#sendTitle").textContent = "Kirim ke HP";
+    const list = [...(info.interfaces || []).map(x => [x.name, x.url]), ...(info.mdns_url ? [["Nama PC", info.mdns_url]] : [])];
+    const key = JSON.stringify(list);
+    // Hindari render ulang alamat agar seleksi teks pengguna tidak hilang saat polling.
+    if (key !== addrKey) {
+      addrKey = key;
+      $("#addrs").innerHTML = list.map(([label, url]) =>
+        `<div class="addr row"><div><small>${esc(label)}</small><code>${esc(url)}</code></div>` +
+        `<button type="button" data-copy="${esc(url)}">Salin</button></div>`).join("");
+    }
+    const p = info.peers || [];
+    $("#peers").textContent = p.length ? "HP aktif: " + p.map(x => `${x.device} (${x.ip})`).join(", ") : "Menunggu HP terhubung…";
+  } catch {
+    setErr("Koneksi ke server terputus.");
+  }
+}
+
+async function loadFiles() {
+  try {
+    const list = await api("/api/files");
+    setErr("");
+    $("#count").textContent = list.length;
+    $("#files").innerHTML = list.length ? list.map(f => {
+      const u = "/download/" + encodeURIComponent(f.name);
+      return `<div class="item row">
+        <div class="meta"><div class="name" title="${esc(f.name)}">${esc(f.name)}</div>
+        <div class="muted">${fmt(f.size)} • ${new Date(f.mtime * 1000).toLocaleString()}</div></div>
+        <div class="act">
+          <a class="btn" href="${u}?inline=1" target="_blank" rel="noopener">Buka</a>
+          <a class="btn primary" href="${u}" download="${esc(f.name)}">Unduh</a>
+          <button type="button" class="del" data-del="${esc(f.name)}">Hapus</button>
+        </div></div>`;
+    }).join("") : '<span class="muted">Belum ada file.</span>';
+  } catch {
+    setErr("Gagal memuat daftar file.");
+  }
+}
+
+const queue = []; let busy = false;
+function enqueue(files) {
+  for (const file of files) {
+    const el = document.createElement("div");
+    el.className = "job";
+    el.innerHTML = `<div class="row"><span class="name">${esc(file.name)}</span><span>Menunggu…</span></div><progress max="100" value="0"></progress>`;
+    $("#queue").prepend(el);
+    queue.push({ file, el });
+  }
+  pump();
+}
+
+function pump() {
+  if (busy || !queue.length) return;
+  busy = true;
+  const { file, el } = queue.shift();
+  const st = el.querySelector("span:last-child"), bar = el.querySelector("progress");
+  const xhr = new XMLHttpRequest(), t0 = performance.now();
+  xhr.open("POST", "/api/upload");
+  xhr.setRequestHeader("X-Filename", encodeURIComponent(file.name));
+  xhr.setRequestHeader("Content-Type", "application/octet-stream");
+  xhr.upload.onprogress = e => {
+    if (!e.lengthComputable) return;
+    const pct = e.loaded / e.total * 100;
+    bar.value = pct;
+    st.textContent = `${pct.toFixed(0)}% • ${fmt(e.loaded / Math.max((performance.now() - t0) / 1000, .001))}/s`;
+  };
+  const done = ok => {
+    bar.value = 100;
+    st.textContent = ok ? `Selesai (${fmt(file.size)})` : "Gagal mengunggah";
+    if (ok) setTimeout(() => el.remove(), 3000);
+    busy = false; loadFiles(); pump();
+  };
+  xhr.onload = () => done(xhr.status === 200);
+  xhr.onerror = xhr.onabort = () => done(false);
+  xhr.send(file);
+}
+
+$("#addrs").addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Tersalin"; setTimeout(() => b.textContent = "Salin", 1500); }
+  catch { prompt("Salin alamat ini:", b.dataset.copy); }
+});
+$("#files").addEventListener("click", async e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  if (!confirm(`Hapus "${b.dataset.del}"?`)) return;
+  try { await api("/api/files/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }); loadFiles(); }
+  catch { setErr("Gagal menghapus file."); }
+});
+$("#openDir").onclick = () => api("/api/open-folder", { method: "POST" }).catch(() => setErr("Gagal membuka folder."));
+$("#refresh").onclick = () => { loadInfo(); loadFiles(); };
+$("#picker").onchange = e => { enqueue(e.target.files); e.target.value = ""; };
+const drop = $("#drop");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { e.preventDefault(); if (e.dataTransfer.files.length) enqueue(e.dataTransfer.files); });
+
+// shortcut: polling 3 detik, cukup untuk 1-2 perangkat; ganti SSE/WebSocket jika perlu update instan banyak klien.
+loadInfo().then(loadFiles);
+setInterval(() => { loadFiles(); if (isDesktop) loadInfo(); }, 3000);
+</script>
+</body>
+</html>
